@@ -6,6 +6,7 @@ tags:
 - ipv6
 - caddy
 - 运维
+index_img: "/images/thumbs/openwrt-ipv6-dnat-cover.webp"
 ---
 
 之前 IPv6 的入口一直是用 OpenWrt 上的 3cat 转发的。DDNS 的 AAAA 记录指向路由器，3cat 监听端口，再把 TCP 连接转发到内网的 Caddy。IPv4 走的是防火墙端口转发，所以 Caddy 日志里记录的是真实客户端地址；IPv6 走 3cat，日志里永远是路由器的内网地址。
@@ -17,6 +18,8 @@ tags:
 ## 为什么换成 DNAT
 
 要让 Caddy 看到客户端源地址，转发必须在网络层做。防火墙的 IPv6 DNAT 会把数据包的目的地址改成内网服务器地址，源地址不动；回包时再由 conntrack 做反向 NAT。这样 Caddy 收到的连接源地址就是客户端原来的 IPv6 地址。
+
+IPv6 没有 IPv4 那种地址枯竭问题，通常不需要靠 NAT 才能上网。这里的 DNAT 只做入站端口映射，和 IPv4 的端口转发是同一套 conntrack 机制：内核记录“谁连了哪个端口、该转给谁”，回包时再按记录改回去。它不终结 TCP，所以 Caddy 看到的对端就是真实客户端。
 
 | 方案 | 结果 |
 | --- | --- |
@@ -39,7 +42,28 @@ DNAT 的目标不能写服务器的 GUA。家庭宽带的 IPv6 前缀通常由 P
 
 ## 1. ULA 和 DHCPv6 静态租约
 
-OpenWrt 的 ULA 前缀在「网络 → 接口 → 全局网络选项」里，配置项是 `network.globals.ula_prefix`。本文用 `fd00:1::/48` 举例，实际用哪个前缀自己定。`fd00::/8` 是本地 ULA；不要用 `fc00::/8`，那个是保留段。
+OpenWrt 的 ULA 前缀在「网络 → 接口 → 全局网络选项」里，配置项是 `network.globals.ula_prefix`。本文用 `fd00:1::/48` 举例。
+
+### 为什么是 ULA
+
+IPv6 地址有 128 位，按用途分几类：
+
+| 类型 | 前缀 | 用途 |
+| --- | --- | --- |
+| 全球单播（GUA） | `2000::/3` | 公网可路由，由 ISP 下发；家庭宽带的前缀会随拨号变化 |
+| 唯一本地地址（ULA） | `fc00::/7`（当前使用 `fd00::/8`） | 类似 IPv4 私有地址，只在本地/内网路由，不进入公网 |
+| 链路本地 | `fe80::/10` | 同一链路内使用，RA、NDP、下一跳；不能跨路由器 |
+| 组播 | `ff00::/8` | IPv6 没有广播，NDP/RA 等都靠组播 |
+| 环回 | `::1/128` | 本机 |
+
+ULA 的定义在 [RFC 4193](https://www.rfc-editor.org/rfc/rfc4193)。`fc00::/7` 里有一位 L 标志：L=1 才是当前可用的 `fd00::/8`，L=0 的 `fc00::/8` 保留未分配，所以实际使用的是 `fd00::/8`。一个 ULA 前缀的结构大致是：
+
+```text
+| 7 bit FC | L=1 | 40 bit Global ID | 16 bit Subnet ID | 64 bit Interface ID |
+|<-------- 48 bit 前缀 -------->|
+```
+
+`fd00::/48` 是其中 Global ID 全 0 的特例。它合法、够短、好记，适合家里只有一张网的情况；但 RFC 4193 建议 Global ID 随机生成，避免以后把两个 ULA 网络接在一起时地址冲突。OpenWrt 首次启动时会运行 [`12_network-generate-ula`](https://github.com/openwrt/openwrt/blob/main/package/base-files/files/etc/uci-defaults/12_network-generate-ula)，默认生成的是随机的 `fdXX:XXXX:XXXX::/48`，不是固定的 `fd00::/48`。本文用 `fd00:1::/48` 是为了演示简单；如果你的网络以后会和别的 ULA 站点互联，建议换一个随机前缀。
 
 ### 打开 DHCPv6
 
@@ -50,7 +74,18 @@ OpenWrt 的 ULA 前缀在「网络 → 接口 → 全局网络选项」里，配
 - RA Flags：管理配置 (M) + 其他配置 (O)
 - Enable SLAAC：保持开启
 
-对应的 UCI 大概是：
+这四个选项经常一起勾上，但作用不一样：
+
+| 选项 | 作用 | 为什么这么选 |
+| --- | --- | --- |
+| DHCPv6 服务：服务器模式 | 路由器作为 DHCPv6 服务器，响应客户端的 IA_NA / IA_PD 请求，分配地址、前缀和 DNS 等 | 静态租约和地址池都靠它；关掉就只剩 SLAAC |
+| RA-Service：服务器模式 | 路由器周期性地发 Router Advertisement，通告前缀、默认路由和 M/O 标志 | IPv6 主机靠 RA 发现网络；关掉 RA，主机可能连默认路由都没有 |
+| RA Flags：M + O | M（Managed）告诉主机“去 DHCPv6 要地址”，O（Other）告诉主机“去 DHCPv6 要 DNS/域名等其他配置” | 要让客户端知道有 DHCPv6 服务，至少得让它看到 M 或 O |
+| Enable SLAAC：保持开启 | 主机用 RA 里的前缀自己生成地址，也就是无状态自动配置 | 保持兼容；开 M 不会自动关 SLAAC，客户端可能同时有一个 SLAAC 地址和一个 DHCPv6 地址 |
+
+M 和 O 只是 RA 里的标志位，真正分配地址的是 DHCPv6 服务；RA 负责“通告”，DHCPv6 负责“发地址”。两者都开并不冲突。SLAAC 生成的地址后缀通常来自 EUI-64 或隐私扩展，和静态租约里的 `hostid` 不是一回事。如果只想让服务器用 DHCPv6 地址，可以在服务器上单独关掉 SLAAC，或者在客户端里禁用自动配置；路由器端不必为了这一台机器关掉 M。
+
+UCI：
 
 ```bash
 uci set dhcp.lan.dhcpv6='server'
@@ -59,13 +94,15 @@ uci commit dhcp
 /etc/init.d/odhcpd reload
 ```
 
-`ra_flags` 是 list，已有的 `other-config` 不要重复添加。开 M 标志后，局域网里支持 DHCPv6 的设备都会去要地址；SLAAC 还在，所以不冲突。如果只想让服务器走 DHCPv6，可以在客户端单独开，不用在路由器上广播 M。
+`ra_flags` 是 list，已有的 `other-config` 不要重复添加。
 
 ### 固定后缀
 
 「网络 → DHCP/DNS → 静态地址分配」里找到主机，编辑「IPv6 后缀（16 进制）」。比如要 `::10`，填 `0010`。LuCI 的校验要求偶数位十六进制，填 `10` 会报错，写 `0010` 等价。
 
-对应的 UCI（把 `@host[0]` 换成实际的主机段）：
+这里的 `10` 是十六进制，等于十进制的 16；`0010` 只是补足偶数位。DHCPv6 给主机分配的是单个 `/128` 地址，不是把整个 `/64` 分给它。`hostid` 只决定接口标识的低位，前缀仍然来自 RA/DHCPv6 当前通告的前缀。
+
+UCI（把 `@host[0]` 换成实际的主机段）：
 
 ```bash
 uci set dhcp.@host[0].hostid='0010'
@@ -77,9 +114,9 @@ odhcpd 会把这个后缀套用到所有有效前缀上，所以服务器会同�
 
 ### DUID 的问题
 
-DHCPv6 服务器不是只按 MAC 找静态租约的。协议里的客户端标识是 DUID，odhcpd 会先按 DUID + IAID 匹配，匹配不到再尝试从 DUID 里提取 MAC。只有 DUID-LLT 和 DUID-LL 里才带 MAC；DUID-EN 这类厂商 DUID 里没有 MAC。
+DHCPv6 服务器不是只按 MAC 找静态租约的。协议里的客户端标识是 DUID，odhcpd 会先按 DUID + IAID 匹配，匹配不到再尝试从 DUID 里提取 MAC。常见的 DUID 有几种：DUID-LLT（1）和 DUID-LL（3）里带 MAC；DUID-EN（2）是厂商号加厂商自定义 ID；DUID-UUID（4）是一个 UUID。只有带 MAC 的那两种，才能让“只填 MAC”的静态租约自动匹配上。
 
-我遇到的 Linux 服务器用的是 systemd-networkd，默认生成了 DUID-EN。静态租约里只填了 MAC，匹配不上，结果它从动态池里拿了个随机的后缀，不是配置里写的那个。
+我遇到的 Linux 服务器用的是 systemd-networkd，默认生成了 DUID-EN（厂商号是 systemd 的 43793，后面跟 machine-id 的哈希）。静态租约里只填了 MAC，匹配不上，结果它从动态池里拿了个随机的后缀，不是配置里写的那个。DUID-EN 的好处是换网卡也不变；坏处是它和 MAC 没有关系。
 
 可以在路由器的租约表里看 DUID：
 
@@ -124,6 +161,8 @@ default from 2001:db8:1::/64 via fe80::1 dev pppoe-wan
 ```
 
 注意前面的 `from`。这条路由只匹配源地址在 `2001:db8:1::/64` 里的包。DNAT 之后，内网服务器回包的源地址是 ULA，路由器查路由时会发现没有匹配的默认路由：
+
+IPv6 一台主机可能同时有 GUA、ULA、链路本地等多个前缀，所以 Linux 支持按源地址选路由。OpenWrt 把 WAN 的默认路由限定在 WAN 前缀内，避免 ULA 或其他来源的包误用这条路由；代价就是 ULA 回包需要自己的一条默认路由。这个查找发生在反向 NAT 之前，源地址还是 `fd00:1::10`，找不到路由就直接 `Network unreachable` 了。
 
 ```text
 RTNETLINK answers: Network unreachable
@@ -196,7 +235,9 @@ config redirect
 
 原来的 IPv4 端口转发保留，再单独加一条 IPv6-only 的规则。不要选「IPv4 和 IPv6」然后填 IPv6 目标地址，LuCI 会报地址族不匹配。
 
-这里用的是端口转发（DNAT），不是「通信规则」。通信规则只是放行到路由器自己的流量，不会把包转给内网服务器。fw4 的 `forward_wan` 里本来就有 `ct status dnat accept`，所以 DNAT 之后不需要再单独写一条 forward 规则。
+IPv6 本身不需要 NAT 才能上网；这里的 NAT 只是入站端口映射。fw4 的 IPv6 DNAT 写在 nftables 的 `dstnat_wan` 链里，包被改写目的地址后再进入 `forward_wan`。默认规则里已经有 `ct status dnat accept`，所以不用再单独写 forward 规则。
+
+这里用的是端口转发（DNAT），不是「通信规则」。通信规则只是 filter，负责放行到路由器自己的流量，不会把包转给内网服务器。
 
 如果服务要 HTTP/3，协议选 TCP+UDP，或者再补一条 UDP 的 redirect。只加 TCP 的话 HTTP/3 不通，浏览器会回退到 HTTP/2。
 
@@ -204,7 +245,7 @@ config redirect
 
 「服务 → 3cat」里把对应实例的「启用」取消，保存并应用。对应的配置不要删，留着回滚。
 
-命令行大概是这样：
+UCI：
 
 ```bash
 uci set 3cat.<instance>.enabled='0'
@@ -213,7 +254,7 @@ uci commit 3cat
 /etc/init.d/3cat disable
 ```
 
-然后确认端口上没有 tcppm 了：
+3cat 停掉后，它自己加的放行规则也会被移除；现在唯一的 IPv6 入口是防火墙里的 DNAT。确认端口上没有 tcppm 了：
 
 ```bash
 ss -lntp | grep 8443
