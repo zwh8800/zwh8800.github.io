@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef4ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.08" r="0.55">
+      <stop offset="0" stop-color="#bfdbfe" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#bfdbfe" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe5f1" stroke-width="1" opacity="0.55"/>
+    </pattern>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <text x="64" y="94" font-family="Hiragino Sans GB, sans-serif" font-size="56" font-weight="700" fill="#0f172a">CrowdSec 误封排查</text>
+  <text x="64" y="142" font-family="Hiragino Sans GB, sans-serif" font-size="26" fill="#475569">正常访问为何被当成爬虫</text>
+
+  <rect x="816" y="50" width="320" height="46" rx="23" fill="#e0ecff" stroke="#bfd7ff"/>
+  <text x="976" y="80" text-anchor="middle" font-family="Hiragino Sans GB, sans-serif" font-size="18" fill="#1d4ed8">Tailscale · Clash · CrowdSec</text>
+
+  <!-- left: client -->
+  <rect x="56" y="236" width="250" height="220" rx="18" fill="#ffffff" stroke="#dbe3ee" filter="url(#shadow)"/>
+  <text x="84" y="286" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#0f172a">Mac / 新网络</text>
+  <text x="84" y="332" font-family="Menlo, monospace" font-size="19" fill="#2563eb">203.0.113.45</text>
+  <text x="84" y="370" font-family="Menlo, monospace" font-size="16" fill="#475569">home.example.com</text>
+  <text x="84" y="410" font-family="Hiragino Sans GB, sans-serif" font-size="18" fill="#64748b">浏览器 + 系统代理</text>
+
+  <!-- arrows into the two paths -->
+  <path d="M 306 286 L 350 286" fill="none" stroke="#e11d48" stroke-width="3" marker-end="url(#arrowRed)"/>
+  <path d="M 306 414 L 350 414" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+  <!-- middle: two paths -->
+  <rect x="350" y="200" width="500" height="300" rx="22" fill="#ffffff" stroke="#c7d7f5" filter="url(#shadow)"/>
+  <text x="378" y="242" font-family="Hiragino Sans GB, sans-serif" font-size="24" font-weight="700" fill="#0f172a">同一个域名，两条路径</text>
+
+  <rect x="378" y="266" width="444" height="84" rx="14" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="398" y="300" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#9f1239">系统代理 → 公网 DNS → 公网 IP</text>
+  <text x="398" y="330" font-family="Hiragino Sans GB, sans-serif" font-size="17" fill="#be123c">直连：i/o timeout</text>
+
+  <rect x="378" y="382" width="444" height="84" rx="14" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="398" y="416" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#065f46">绕过代理 → Tailscale DNS → 内网</text>
+  <text x="398" y="446" font-family="Hiragino Sans GB, sans-serif" font-size="17" fill="#047857">302，正常</text>
+
+  <!-- arrow to server -->
+  <path d="M 850 332 L 894 332" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+  <!-- right: server -->
+  <rect x="894" y="236" width="250" height="220" rx="18" fill="#ffffff" stroke="#dbe3ee" filter="url(#shadow)"/>
+  <text x="922" y="286" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#0f172a">服务端 Caddy</text>
+  <text x="922" y="332" font-family="Menlo, monospace" font-size="17" fill="#be123c">CROWDSEC_CHAIN</text>
+  <text x="922" y="370" font-family="Menlo, monospace" font-size="17" fill="#be123c">DROP</text>
+  <text x="922" y="410" font-family="Hiragino Sans GB, sans-serif" font-size="18" fill="#64748b">来源 IP 被 ban 4h</text>
+
+  <!-- bottom comparison -->
+  <rect x="56" y="566" width="520" height="64" rx="16" fill="#fff1f2" stroke="#fecdd3"/>
+  <circle cx="90" cy="598" r="13" fill="#e11d48"/>
+  <path d="M 84 592 L 96 604 M 96 592 L 84 604" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <text x="118" y="606" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#9f1239">表象：换网后访问超时</text>
+
+  <rect x="624" y="566" width="520" height="64" rx="16" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <circle cx="658" cy="598" r="13" fill="#059669"/>
+  <path d="M 651 598 L 656 603 L 666 592" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="686" y="606" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#047857">根因：CrowdSec 封了来源 IP</text>
+</svg>
