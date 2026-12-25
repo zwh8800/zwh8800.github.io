@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="796" viewBox="0 0 1200 796" role="img" aria-labelledby="title desc">
+  <title id="title">从容器启动到画面出现的七个步骤</title>
+  <desc id="desc">1. 入口脚本启动 Go 服务并等待健康检查。2. 扫描 sysfs 里的 DRM 设备，选择已连接的 cardN 与 renderD128。3. 启动非 VT 的 seatd 提供 seat。4. cage 以 kiosk 用户接管 DRM 输出并设置模式。5. Chromium 作为唯一 Wayland 客户端以 kiosk 模式启动。6. Go 后台刷新与浏览器轮询、12 秒翻页三个计时器各自运行。7. 关键进程退出即清理并结束容器，由 Docker 重启。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef4ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe5f1" stroke-width="1" opacity="0.5"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      text { font-family: "Hiragino Sans GB", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .mono { font-family: Menlo, Consolas, monospace; }
+      .card { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.5; }
+      .chip { fill: #eef4ff; stroke: #dbeafe; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="796" fill="url(#bg)"/>
+  <rect width="1200" height="796" fill="url(#grid)"/>
+
+  <text x="48" y="52" font-size="30" font-weight="700">从容器启动，到画面真正出现</text>
+  <text x="48" y="86" font-size="17" fill="#475569">顺序决定了日志里应先看到谁，也决定了启动卡住时该查哪一层。</text>
+
+  <line x1="86" y1="150" x2="86" y2="672" stroke="#bfdbfe" stroke-width="3"/>
+
+  <!-- step 1 -->
+  <g>
+    <rect x="124" y="124" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="160" r="24" fill="#2563eb"/>
+    <text x="86" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">1</text>
+    <text x="144" y="154" font-size="18" font-weight="700">入口脚本先拉起 Go 服务</text>
+    <rect x="960" y="132" width="176" height="28" rx="8" class="chip"/>
+    <text x="1048" y="152" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">127.0.0.1:8787</text>
+    <text x="144" y="181" font-size="13.2" fill="#475569">kiosk-entrypoint 启动 zhome-monitor-wall，轮询 /healthz；首次采集成功前 /api/snapshot 返回 503。</text>
+  </g>
+
+  <!-- step 2 -->
+  <g>
+    <rect x="124" y="210" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="246" r="24" fill="#2563eb"/>
+    <text x="86" y="254" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">2</text>
+    <text x="144" y="240" font-size="18" font-weight="700">等待健康检查，再选显示设备</text>
+    <rect x="980" y="218" width="156" height="28" rx="8" class="chip"/>
+    <text x="1058" y="238" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">/sys/class/drm</text>
+    <text x="144" y="267" font-size="13.2" fill="#475569">扫描 status 为 connected 的 cardN，记录 cardN 与对应的 renderD128；kiosk 用户加入 DRM 设备组。</text>
+  </g>
+
+  <!-- step 3 -->
+  <g>
+    <rect x="124" y="296" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="332" r="24" fill="#0d9488"/>
+    <text x="86" y="340" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">3</text>
+    <text x="144" y="326" font-size="18" font-weight="700">启动非 VT 的 seatd</text>
+    <rect x="996" y="304" width="140" height="28" rx="8" class="chip"/>
+    <text x="1066" y="324" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">SEATD_VTBOUND=0</text>
+    <text x="144" y="353" font-size="13.2" fill="#475569">用 /run/seatd.sock 提供 seat；cage 通过 LIBSEAT_BACKEND=seatd 连接它，再由它授权 DRM master。</text>
+  </g>
+
+  <!-- step 4 -->
+  <g>
+    <rect x="124" y="382" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="418" r="24" fill="#0d9488"/>
+    <text x="86" y="426" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">4</text>
+    <text x="144" y="412" font-size="18" font-weight="700">cage 接管输出并设置模式</text>
+    <rect x="908" y="390" width="228" height="28" rx="8" class="chip"/>
+    <text x="1022" y="410" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">WLR_BACKENDS=drm,libinput</text>
+    <text x="144" y="439" font-size="13.2" fill="#475569">wlroots 打开 DRM，设置 CAGE_OUTPUT_MODE（默认 1920x1080@60）；不接受时回退连接器的首选模式。</text>
+  </g>
+
+  <!-- step 5 -->
+  <g>
+    <rect x="124" y="468" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="504" r="24" fill="#7c3aed"/>
+    <text x="86" y="512" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">5</text>
+    <text x="144" y="498" font-size="18" font-weight="700">Chromium 作为唯一 Wayland 客户端启动</text>
+    <rect x="890" y="476" width="246" height="28" rx="8" class="chip"/>
+    <text x="1013" y="496" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">--kiosk --ozone-platform=wayland</text>
+    <text x="144" y="525" font-size="13.2" fill="#475569">入口用 runuser 切到 kiosk，由 cage 启动 Chromium 打开本机 8787 页面；没有标签栏、地址栏和桌面。</text>
+  </g>
+
+  <!-- step 6 -->
+  <g>
+    <rect x="124" y="554" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="590" r="24" fill="#7c3aed"/>
+    <text x="86" y="598" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">6</text>
+    <text x="144" y="584" font-size="18" font-weight="700">刷新与轮播各自计时</text>
+    <rect x="966" y="562" width="170" height="28" rx="8" class="chip"/>
+    <text x="1051" y="582" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">15s 刷新 · 12s 轮播</text>
+    <text x="144" y="611" font-size="13.2" fill="#475569">Go 后台循环刷新；页面在上一次 /api/snapshot 结束后才排下一次；另一个 12 秒计时器只管切页。</text>
+  </g>
+
+  <!-- step 7 -->
+  <g>
+    <rect x="124" y="640" width="1028" height="72" rx="14" class="card" filter="url(#shadow)"/>
+    <circle cx="86" cy="676" r="24" fill="#64748b"/>
+    <text x="86" y="684" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">7</text>
+    <text x="144" y="670" font-size="18" font-weight="700">关键进程退出，容器就停</text>
+    <rect x="1012" y="648" width="124" height="28" rx="8" class="chip"/>
+    <text x="1074" y="668" text-anchor="middle" font-size="12.5" class="mono" fill="#1d4ed8">tini -g</text>
+    <text x="144" y="697" font-size="13.2" fill="#475569">入口脚本监控 Go、seatd、cage 等子进程；tini 做 PID 1 并转发信号；退出后由 Docker 的重启策略接管。</text>
+  </g>
+
+  <text x="48" y="742" font-size="13.5" fill="#475569">为什么要等这些步骤：显示器要等 cage 拿到 DRM master 并设置模式之后，才真正切换到容器里的画面。</text>
+  <text x="48" y="765" font-size="13.5" fill="#64748b">排查时先看启动次序：Go 健康检查 → seatd → cage → Chromium。卡在哪一层，就先看那一层的日志。</text>
+</svg>

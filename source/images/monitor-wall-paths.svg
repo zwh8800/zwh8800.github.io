@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">画面路径与输入路径</title>
+  <desc id="desc">画面路径：网页 DOM 和 CSS 经 Chromium 渲染进程（Blink、Skia）绘制，GPU 进程通过 Mesa/EGL 生成 buffer，作为 Wayland buffer 交给 cage/wlroots，最后由 DRM/KMS 扫描输出到显示器。输入路径：键盘鼠标经 evdev 设备节点、cage 内的 libinput、wlroots seat 转成 Wayland 事件送给 Chromium，再由页面 JS 处理。cage 独占 DRM 和输入设备；Chromium 只提交 buffer、接收事件。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef4ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe5f1" stroke-width="1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      text { font-family: "Hiragino Sans GB", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .mono { font-family: Menlo, Consolas, monospace; }
+      .card { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.5; }
+      .blue { fill: #ffffff; stroke: #93c5fd; stroke-width: 1.6; }
+      .green { fill: #ffffff; stroke: #86efac; stroke-width: 1.6; }
+      .arrow { fill: none; stroke: #2563eb; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <rect width="1200" height="760" fill="url(#grid)"/>
+
+  <text x="48" y="54" font-size="30" font-weight="700">一帧画面和一次点击，走的是两条不同的路</text>
+  <text x="48" y="88" font-size="17" fill="#475569">两条路都在容器里开始和结束，但只有 cage 能碰到 DRM 输出和输入设备。</text>
+
+  <text x="48" y="128" font-size="20" font-weight="700" fill="#1d4ed8">画面路径：从 DOM 到显示器像素</text>
+
+  <rect x="48" y="142" width="160" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="60" y="172" font-size="16.5" font-weight="700">网页 DOM / CSS</text>
+  <text x="60" y="199" font-size="12.5" fill="#475569">Blink 布局与绘制</text>
+  <text x="60" y="221" font-size="12.5" fill="#475569">Skia 生成画面位图</text>
+
+  <path d="M 210 195 H 234" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="236" y="142" width="190" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="248" y="172" font-size="16.5" font-weight="700">Chromium 渲染进程</text>
+  <text x="248" y="199" font-size="12.5" fill="#475569">Blink · Skia · 页面 JS</text>
+  <text x="248" y="221" font-size="12.5" fill="#475569">每 12 秒的活动页切换</text>
+
+  <path d="M 428 195 H 452" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="454" y="142" width="150" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="466" y="172" font-size="16.5" font-weight="700">GPU 进程</text>
+  <text x="466" y="199" font-size="12.5" fill="#475569">Mesa / EGL / ANGLE</text>
+  <text x="466" y="221" font-size="12" class="mono" fill="#1d4ed8">renderD128</text>
+
+  <path d="M 606 195 H 630" class="arrow" marker-end="url(#arrow)"/>
+  <text x="618" y="186" text-anchor="middle" font-size="10.5" fill="#2563eb">提交</text>
+
+  <rect x="632" y="142" width="150" height="106" rx="12" class="blue" filter="url(#shadow)"/>
+  <text x="644" y="172" font-size="15.5" font-weight="700">Wayland buffer</text>
+  <text x="644" y="199" font-size="12.5" fill="#475569">wl_surface 上的一帧</text>
+  <text x="644" y="221" font-size="12.5" fill="#475569">GPU 或共享内存</text>
+
+  <path d="M 784 195 H 808" class="arrow" marker-end="url(#arrow)"/>
+  <text x="796" y="186" text-anchor="middle" font-size="10.5" fill="#2563eb">合成</text>
+
+  <rect x="810" y="142" width="170" height="106" rx="12" class="green" filter="url(#shadow)"/>
+  <text x="822" y="172" font-size="16.5" font-weight="700">cage / wlroots</text>
+  <text x="822" y="199" font-size="12.5" fill="#475569">DRM 后端 · 画面合成</text>
+  <text x="822" y="221" font-size="12.5" fill="#475569">生成当前帧并提交</text>
+
+  <path d="M 982 195 H 1006" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="1008" y="142" width="144" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="1020" y="172" font-size="16.5" font-weight="700">DRM / KMS</text>
+  <text x="1020" y="199" font-size="12.5" fill="#475569">page flip</text>
+  <text x="1020" y="221" font-size="12.5" fill="#475569">scanout → 显示器</text>
+
+  <text x="48" y="277" font-size="13.2" fill="#475569">Wayland 是 Chromium 与 cage 的接口，X11 / Xwayland 不参与。GPU 不可用时 Chromium 退回软件光栅，buffer 经 wl_shm 交给 cage；cage 仍用 GLES2 合成。</text>
+  <text x="48" y="299" font-size="13.2" fill="#64748b">Chromium 只能提交 buffer，不能控制扫描输出；什么时候把哪块 buffer 显示到屏幕上，由 cage 和 KMS 决定。</text>
+
+  <text x="48" y="346" font-size="20" font-weight="700" fill="#166534">输入路径：一次点击或按键怎么到达页面</text>
+
+  <rect x="48" y="360" width="130" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="60" y="390" font-size="16.5" font-weight="700">键盘 / 鼠标</text>
+  <text x="60" y="417" font-size="12.5" fill="#475569">USB 接收器 / 线缆</text>
+  <text x="60" y="439" font-size="12.5" fill="#475569">接在宿主机上</text>
+
+  <path d="M 180 413 H 200" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="202" y="360" width="150" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="214" y="390" font-size="16.5" font-weight="700">evdev 设备节点</text>
+  <text x="214" y="417" font-size="12" class="mono" fill="#1d4ed8">/dev/input/eventN</text>
+  <text x="214" y="439" font-size="12" fill="#475569">内核输入事件格式</text>
+
+  <path d="M 354 413 H 374" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="376" y="360" width="160" height="106" rx="12" class="green" filter="url(#shadow)"/>
+  <text x="388" y="390" font-size="16.5" font-weight="700">libinput</text>
+  <text x="388" y="417" font-size="12.5" fill="#475569">在 cage 进程内读取</text>
+  <text x="388" y="439" font-size="12.5" fill="#475569">按键转换 · 设备热插拔</text>
+
+  <path d="M 538 413 H 558" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="560" y="360" width="160" height="106" rx="12" class="green" filter="url(#shadow)"/>
+  <text x="572" y="390" font-size="16.5" font-weight="700">wlroots seat</text>
+  <text x="572" y="417" font-size="12.5" fill="#475569">转成 Wayland 事件</text>
+  <text x="572" y="439" font-size="12.5" fill="#475569">键盘 / 指针 / 触摸</text>
+
+  <path d="M 722 413 H 742" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="744" y="360" width="150" height="106" rx="12" class="blue" filter="url(#shadow)"/>
+  <text x="756" y="390" font-size="16.5" font-weight="700">Chromium</text>
+  <text x="756" y="417" font-size="12.5" fill="#475569">当前聚焦的全屏页面</text>
+  <text x="756" y="439" font-size="12.5" fill="#475569">接收 Wayland 事件</text>
+
+  <path d="M 896 413 H 916" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="918" y="360" width="234" height="106" rx="12" class="card" filter="url(#shadow)"/>
+  <text x="930" y="390" font-size="16.5" font-weight="700">页面 JS 与控件</text>
+  <text x="930" y="417" font-size="12.5" fill="#475569">←/→ 翻页 · 点击翻页圆点 · 选择文本</text>
+  <text x="930" y="439" font-size="12.5" fill="#475569">鼠标静止 3 秒隐藏指针</text>
+
+  <text x="48" y="496" font-size="14" fill="#475569">容器启动时 Docker 重新扫描 /dev/input 并生成设备节点；运行中新增设备需要 docker restart 才会出现在容器里。</text>
+  <text x="48" y="519" font-size="14" fill="#64748b">cage 从 libinput 读取设备，再按 Wayland 焦点把事件交给唯一客户端 Chromium；页面只收到已经到前台的键鼠事件。</text>
+
+  <rect x="48" y="552" width="350" height="154" rx="14" class="card" filter="url(#shadow)"/>
+  <text x="68" y="584" font-size="19" font-weight="700">显示权归 cage</text>
+  <text x="68" y="614" font-size="13.5" fill="#475569">cage 独占 DRM 设备并申请 DRM master；</text>
+  <text x="68" y="638" font-size="13.5" fill="#475569">设置模式、提交 plane、发 page flip，</text>
+  <text x="68" y="662" font-size="13.5" fill="#475569">全部由它通过 wlroots 的 DRM 后端完成。</text>
+  <text x="68" y="688" font-size="12.5" fill="#64748b">Chromium 没有第二个通往屏幕的出口。</text>
+
+  <rect x="422" y="552" width="360" height="154" rx="14" class="card" filter="url(#shadow)"/>
+  <text x="442" y="584" font-size="19" font-weight="700">输入权归 cage</text>
+  <text x="442" y="614" font-size="13.5" fill="#475569">libinput 读 /dev/input/eventN，seat 把</text>
+  <text x="442" y="638" font-size="13.5" fill="#475569">原始事件转换成 Wayland 协议事件。</text>
+  <text x="442" y="662" font-size="13.5" fill="#475569">Chromium 不直接打开输入设备，</text>
+  <text x="442" y="688" font-size="12.5" fill="#64748b">键盘、鼠标在焦点窗口内才能生效。</text>
+
+  <rect x="806" y="552" width="346" height="154" rx="14" class="card" filter="url(#shadow)"/>
+  <text x="826" y="584" font-size="19" font-weight="700">渲染权归 Chromium</text>
+  <text x="826" y="614" font-size="13.5" fill="#475569">页面 JS 只调用 DOM API，最终由</text>
+  <text x="826" y="638" font-size="13.5" fill="#475569">Blink / Skia 生成新的 buffer。画什么</text>
+  <text x="826" y="662" font-size="13.5" fill="#475569">由页面决定，什么时候上屏由 cage</text>
+  <text x="826" y="688" font-size="12.5" fill="#64748b">和 KMS 决定。</text>
+
+  <text x="48" y="736" font-size="14.5" fill="#64748b">两条路径都穿过内核：一条把像素送出去，一条把事件送进来；Chromium 是客户端，cage 是中间唯一的协调者。</text>
+</svg>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">四页监控大屏的信息结构示意</title>
+  <desc id="desc">这是信息结构示意，不是实际截图。第一页全局总览：顶部 KPI、主机资源表、采集健康。第二页服务探测：统计、域名乘观测点矩阵、最慢链路。第三页容器负载：统计、各主机容器分布、内存和 CPU 排行。第四页存储安全：容量、文件系统使用率、SMART 磁盘。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef4ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe5f1" stroke-width="1" opacity="0.5"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      text { font-family: "Hiragino Sans GB", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .mono { font-family: Menlo, Consolas, monospace; }
+      .muted { fill: #64748b; }
+      .card { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.5; }
+      .sub { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .tile { fill: #f8fbff; stroke: #e2e8f0; stroke-width: 1; }
+      .tiny { font-size: 12px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="740" fill="url(#bg)"/>
+  <rect width="1200" height="740" fill="url(#grid)"/>
+
+  <text x="48" y="58" font-size="29" font-weight="700">四页轮播：先看结论，再看细节</text>
+  <text x="48" y="90" font-size="17" fill="#475569">12 秒自动切页，页内数据按刷新间隔更新。下图只表示信息层次，不是实际截图。</text>
+
+  <!-- ============ page 1 ============ -->
+  <g>
+    <rect x="48" y="112" width="540" height="280" rx="16" class="card" filter="url(#shadow)"/>
+    <rect x="66" y="128" width="36" height="28" rx="8" fill="#e0ecff"/>
+    <text x="84" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">01</text>
+    <text x="114" y="150" font-size="21" font-weight="700">全局总览</text>
+    <text x="570" y="149" text-anchor="end" font-size="14" fill="#64748b">先回答：坏没坏？</text>
+    <line x1="66" y1="166" x2="570" y2="166" stroke="#e2e8f0"/>
+
+    <rect x="66" y="176" width="115" height="40" rx="8" class="tile"/>
+    <text x="78" y="192" font-size="12" fill="#64748b">在线主机</text>
+    <rect x="78" y="199" width="66" height="7" rx="3" fill="#bbf7d0"/>
+
+    <rect x="191" y="176" width="115" height="40" rx="8" class="tile"/>
+    <text x="203" y="192" font-size="12" fill="#64748b">运行容器</text>
+    <rect x="203" y="199" width="52" height="7" rx="3" fill="#bfdbfe"/>
+
+    <rect x="316" y="176" width="115" height="40" rx="8" class="tile"/>
+    <text x="328" y="192" font-size="12" fill="#64748b">探测成功率</text>
+    <rect x="328" y="199" width="72" height="7" rx="3" fill="#bbf7d0"/>
+
+    <rect x="441" y="176" width="129" height="40" rx="8" class="tile"/>
+    <text x="453" y="192" font-size="12" fill="#64748b">容量 / SMART 异常</text>
+    <rect x="453" y="199" width="48" height="7" rx="3" fill="#fde68a"/>
+
+    <rect x="66" y="226" width="300" height="150" rx="10" class="sub"/>
+    <text x="80" y="248" font-size="14.5" font-weight="700">全部主机资源</text>
+    <g>
+      <circle cx="84" cy="270" r="4" fill="#34d399"/><rect x="96" y="267" width="78" height="6" rx="3" fill="#cbd5e1"/><rect x="188" y="267" width="48" height="6" rx="3" fill="#e2e8f0"/><rect x="250" y="267" width="42" height="6" rx="3" fill="#e2e8f0"/><rect x="304" y="267" width="46" height="6" rx="3" fill="#e2e8f0"/>
+      <circle cx="84" cy="291" r="4" fill="#34d399"/><rect x="96" y="288" width="70" height="6" rx="3" fill="#cbd5e1"/><rect x="188" y="288" width="38" height="6" rx="3" fill="#e2e8f0"/><rect x="250" y="288" width="50" height="6" rx="3" fill="#e2e8f0"/><rect x="304" y="288" width="36" height="6" rx="3" fill="#e2e8f0"/>
+      <circle cx="84" cy="312" r="4" fill="#34d399"/><rect x="96" y="309" width="82" height="6" rx="3" fill="#cbd5e1"/><rect x="188" y="309" width="44" height="6" rx="3" fill="#e2e8f0"/><rect x="250" y="309" width="34" height="6" rx="3" fill="#e2e8f0"/><rect x="304" y="309" width="44" height="6" rx="3" fill="#e2e8f0"/>
+      <circle cx="84" cy="333" r="4" fill="#fbbf24"/><rect x="96" y="330" width="64" height="6" rx="3" fill="#cbd5e1"/><rect x="188" y="330" width="52" height="6" rx="3" fill="#e2e8f0"/><rect x="250" y="330" width="42" height="6" rx="3" fill="#e2e8f0"/><rect x="304" y="330" width="36" height="6" rx="3" fill="#e2e8f0"/>
+      <circle cx="84" cy="354" r="4" fill="#34d399"/><rect x="96" y="351" width="74" height="6" rx="3" fill="#cbd5e1"/><rect x="188" y="351" width="40" height="6" rx="3" fill="#e2e8f0"/><rect x="250" y="351" width="38" height="6" rx="3" fill="#e2e8f0"/><rect x="304" y="351" width="48" height="6" rx="3" fill="#e2e8f0"/>
+    </g>
+    <text x="80" y="370" font-size="11" fill="#94a3b8">一行一台主机，异常主机直接定位</text>
+
+    <rect x="380" y="226" width="190" height="150" rx="10" class="sub"/>
+    <text x="394" y="248" font-size="14.5" font-weight="700">采集健康</text>
+    <g font-size="12.5" fill="#475569">
+      <circle cx="398" cy="270" r="4" fill="#34d399"/><text x="410" y="275">node</text>
+      <circle cx="398" cy="292" r="4" fill="#34d399"/><text x="410" y="297">blackbox</text>
+      <circle cx="398" cy="314" r="4" fill="#34d399"/><text x="410" y="319">cAdvisor</text>
+      <circle cx="398" cy="336" r="4" fill="#fbbf24"/><text x="410" y="341">SMART</text>
+      <circle cx="398" cy="358" r="4" fill="#34d399"/><text x="410" y="363">Caddy</text>
+    </g>
+  </g>
+
+  <!-- ============ page 2 ============ -->
+  <g>
+    <rect x="612" y="112" width="540" height="280" rx="16" class="card" filter="url(#shadow)"/>
+    <rect x="630" y="128" width="36" height="28" rx="8" fill="#e0ecff"/>
+    <text x="648" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">02</text>
+    <text x="678" y="150" font-size="21" font-weight="700">服务探测</text>
+    <text x="1134" y="149" text-anchor="end" font-size="14" fill="#64748b">哪里不通？哪里慢？</text>
+    <line x1="630" y1="166" x2="1134" y2="166" stroke="#e2e8f0"/>
+
+    <rect x="630" y="176" width="150" height="40" rx="8" class="tile"/>
+    <text x="642" y="192" font-size="12" fill="#64748b">探测成功率</text>
+    <rect x="642" y="199" width="90" height="7" rx="3" fill="#bbf7d0"/>
+
+    <rect x="790" y="176" width="150" height="40" rx="8" class="tile"/>
+    <text x="802" y="192" font-size="12" fill="#64748b">平均延迟</text>
+    <rect x="802" y="199" width="62" height="7" rx="3" fill="#bfdbfe"/>
+
+    <rect x="950" y="176" width="184" height="40" rx="8" class="tile"/>
+    <text x="962" y="192" font-size="12" fill="#64748b">失败链路</text>
+    <rect x="962" y="199" width="40" height="7" rx="3" fill="#fecaca"/>
+
+    <rect x="630" y="226" width="300" height="150" rx="10" class="sub"/>
+    <text x="644" y="248" font-size="14.5" font-weight="700">域名 × 观测点</text>
+    <text x="838" y="248" font-size="11.5" fill="#94a3b8">5 分钟窗口</text>
+    <g>
+      <rect x="660" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="686" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="712" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="738" y="262" width="16" height="12" rx="3" fill="#fbbf24"/><rect x="764" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="790" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="816" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="842" y="262" width="16" height="12" rx="3" fill="#34d399"/><rect x="868" y="262" width="16" height="12" rx="3" fill="#f87171"/>
+      <rect x="660" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="686" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="712" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="738" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="764" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="790" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="816" y="286" width="16" height="12" rx="3" fill="#fbbf24"/><rect x="842" y="286" width="16" height="12" rx="3" fill="#34d399"/><rect x="868" y="286" width="16" height="12" rx="3" fill="#34d399"/>
+      <rect x="660" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="686" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="712" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="738" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="764" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="790" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="816" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="842" y="310" width="16" height="12" rx="3" fill="#34d399"/><rect x="868" y="310" width="16" height="12" rx="3" fill="#34d399"/>
+      <rect x="660" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="686" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="712" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="738" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="764" y="334" width="16" height="12" rx="3" fill="#f87171"/><rect x="790" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="816" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="842" y="334" width="16" height="12" rx="3" fill="#34d399"/><rect x="868" y="334" width="16" height="12" rx="3" fill="#34d399"/>
+      <rect x="660" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="686" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="712" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="738" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="764" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="790" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="816" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="842" y="358" width="16" height="12" rx="3" fill="#34d399"/><rect x="868" y="358" width="16" height="12" rx="3" fill="#34d399"/>
+    </g>
+
+    <rect x="946" y="226" width="188" height="150" rx="10" class="sub"/>
+    <text x="960" y="248" font-size="14.5" font-weight="700">最慢链路</text>
+    <g>
+      <rect x="960" y="264" width="158" height="6" rx="3" fill="#e2e8f0"/><rect x="960" y="264" width="132" height="6" rx="3" fill="#fbbf24"/>
+      <rect x="960" y="284" width="158" height="6" rx="3" fill="#e2e8f0"/><rect x="960" y="284" width="104" height="6" rx="3" fill="#93c5fd"/>
+      <rect x="960" y="304" width="158" height="6" rx="3" fill="#e2e8f0"/><rect x="960" y="304" width="84" height="6" rx="3" fill="#93c5fd"/>
+      <rect x="960" y="324" width="158" height="6" rx="3" fill="#e2e8f0"/><rect x="960" y="324" width="64" height="6" rx="3" fill="#bfdbfe"/>
+      <rect x="960" y="344" width="158" height="6" rx="3" fill="#e2e8f0"/><rect x="960" y="344" width="46" height="6" rx="3" fill="#bfdbfe"/>
+    </g>
+    <text x="960" y="370" font-size="11.5" fill="#64748b">单链路 ≥500ms 标黄</text>
+  </g>
+
+  <!-- ============ page 3 ============ -->
+  <g>
+    <rect x="48" y="410" width="540" height="280" rx="16" class="card" filter="url(#shadow)"/>
+    <rect x="66" y="426" width="36" height="28" rx="8" fill="#e0ecff"/>
+    <text x="84" y="446" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">03</text>
+    <text x="114" y="448" font-size="21" font-weight="700">容器负载</text>
+    <text x="570" y="447" text-anchor="end" font-size="14" fill="#64748b">谁在吃资源？</text>
+    <line x1="66" y1="464" x2="570" y2="464" stroke="#e2e8f0"/>
+
+    <rect x="66" y="474" width="115" height="40" rx="8" class="tile"/>
+    <text x="78" y="490" font-size="12" fill="#64748b">活跃容器</text>
+    <rect x="78" y="497" width="54" height="7" rx="3" fill="#bfdbfe"/>
+
+    <rect x="191" y="474" width="115" height="40" rx="8" class="tile"/>
+    <text x="203" y="490" font-size="12" fill="#64748b">总内存</text>
+    <rect x="203" y="497" width="74" height="7" rx="3" fill="#c7d2fe"/>
+
+    <rect x="316" y="474" width="115" height="40" rx="8" class="tile"/>
+    <text x="328" y="490" font-size="12" fill="#64748b">总 CPU</text>
+    <rect x="328" y="497" width="58" height="7" rx="3" fill="#c7d2fe"/>
+
+    <rect x="441" y="474" width="129" height="40" rx="8" class="tile"/>
+    <text x="453" y="490" font-size="12" fill="#64748b">5 分钟新增 OOM</text>
+    <rect x="453" y="497" width="30" height="7" rx="3" fill="#fecaca"/>
+
+    <rect x="66" y="524" width="232" height="134" rx="10" class="sub"/>
+    <text x="80" y="546" font-size="14.5" font-weight="700">各主机容器分布</text>
+    <text x="80" y="572" font-size="12.5" fill="#475569">主机 A</text>
+    <rect x="128" y="561" width="152" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="128" y="561" width="88" height="10" rx="5" fill="#93c5fd"/>
+    <rect x="128" y="561" width="36" height="10" rx="5" fill="#c4b5fd"/>
+    <text x="80" y="607" font-size="12.5" fill="#475569">主机 B</text>
+    <rect x="128" y="596" width="152" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="128" y="596" width="60" height="10" rx="5" fill="#93c5fd"/>
+    <rect x="128" y="596" width="52" height="10" rx="5" fill="#c4b5fd"/>
+    <text x="80" y="628" font-size="12.5" fill="#475569">主机 C</text>
+    <rect x="128" y="617" width="152" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="128" y="617" width="104" height="10" rx="5" fill="#93c5fd"/>
+    <rect x="128" y="617" width="24" height="10" rx="5" fill="#c4b5fd"/>
+    <text x="80" y="648" font-size="11" fill="#94a3b8">色块是容器，长度按主机内占用归一</text>
+
+    <rect x="310" y="524" width="260" height="134" rx="10" class="sub"/>
+    <text x="324" y="546" font-size="14.5" font-weight="700">内存 / CPU Top 8</text>
+    <g>
+      <rect x="324" y="562" width="150" height="7" rx="3" fill="#e2e8f0"/><rect x="324" y="562" width="116" height="7" rx="3" fill="#93c5fd"/>
+      <rect x="324" y="579" width="150" height="7" rx="3" fill="#e2e8f0"/><rect x="324" y="579" width="88" height="7" rx="3" fill="#93c5fd"/>
+      <rect x="324" y="596" width="150" height="7" rx="3" fill="#e2e8f0"/><rect x="324" y="596" width="64" height="7" rx="3" fill="#93c5fd"/>
+      <rect x="484" y="562" width="64" height="7" rx="3" fill="#e2e8f0"/><rect x="484" y="562" width="48" height="7" rx="3" fill="#c7d2fe"/>
+      <rect x="484" y="579" width="64" height="7" rx="3" fill="#e2e8f0"/><rect x="484" y="579" width="36" height="7" rx="3" fill="#c7d2fe"/>
+      <rect x="484" y="596" width="64" height="7" rx="3" fill="#e2e8f0"/><rect x="484" y="596" width="28" height="7" rx="3" fill="#c7d2fe"/>
+      <rect x="324" y="624" width="150" height="7" rx="3" fill="#e2e8f0"/><rect x="324" y="624" width="46" height="7" rx="3" fill="#bfdbfe"/>
+      <rect x="484" y="624" width="64" height="7" rx="3" fill="#e2e8f0"/><rect x="484" y="624" width="22" height="7" rx="3" fill="#dbeafe"/>
+    </g>
+    <text x="324" y="648" font-size="11" fill="#94a3b8">内存看 working set，CPU 看 5 分钟增长</text>
+  </g>
+
+  <!-- ============ page 4 ============ -->
+  <g>
+    <rect x="612" y="410" width="540" height="280" rx="16" class="card" filter="url(#shadow)"/>
+    <rect x="630" y="426" width="36" height="28" rx="8" fill="#e0ecff"/>
+    <text x="648" y="446" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">04</text>
+    <text x="678" y="448" font-size="21" font-weight="700">存储安全</text>
+    <text x="1134" y="447" text-anchor="end" font-size="14" fill="#64748b">快满了吗？盘还好吗？</text>
+    <line x1="630" y1="464" x2="1134" y2="464" stroke="#e2e8f0"/>
+
+    <rect x="630" y="474" width="118" height="40" rx="8" class="tile"/>
+    <text x="642" y="490" font-size="12" fill="#64748b">总容量 / 已用</text>
+    <rect x="642" y="497" width="74" height="7" rx="3" fill="#bfdbfe"/>
+
+    <rect x="758" y="474" width="118" height="40" rx="8" class="tile"/>
+    <text x="770" y="490" font-size="12" fill="#64748b">容量告警</text>
+    <rect x="770" y="497" width="34" height="7" rx="3" fill="#fde68a"/>
+
+    <rect x="886" y="474" width="118" height="40" rx="8" class="tile"/>
+    <text x="898" y="490" font-size="12" fill="#64748b">SMART 异常</text>
+    <rect x="898" y="497" width="30" height="7" rx="3" fill="#bbf7d0"/>
+
+    <rect x="1014" y="474" width="120" height="40" rx="8" class="tile"/>
+    <text x="1026" y="490" font-size="12" fill="#64748b">最高盘温</text>
+    <rect x="1026" y="497" width="56" height="7" rx="3" fill="#bfdbfe"/>
+
+    <rect x="630" y="524" width="290" height="134" rx="10" class="sub"/>
+    <text x="644" y="546" font-size="14.5" font-weight="700">文件系统使用率</text>
+    <g>
+      <text x="644" y="573" font-size="12.5" fill="#475569">设备 A</text>
+      <rect x="706" y="563" width="192" height="10" rx="5" fill="#e2e8f0"/><rect x="706" y="563" width="86" height="10" rx="5" fill="#34d399"/>
+      <text x="644" y="598" font-size="12.5" fill="#475569">设备 B</text>
+      <rect x="706" y="588" width="192" height="10" rx="5" fill="#e2e8f0"/><rect x="706" y="588" width="164" height="10" rx="5" fill="#fbbf24"/>
+      <text x="644" y="623" font-size="12.5" fill="#475569">设备 C</text>
+      <rect x="706" y="613" width="192" height="10" rx="5" fill="#e2e8f0"/><rect x="706" y="613" width="178" height="10" rx="5" fill="#f87171"/>
+      <text x="644" y="648" font-size="11.5" fill="#64748b">85% 黄 · 90% 红 · 阈值只用于显示</text>
+    </g>
+
+    <rect x="936" y="524" width="198" height="134" rx="10" class="sub"/>
+    <text x="950" y="546" font-size="14.5" font-weight="700">SMART 磁盘卡片</text>
+    <g>
+      <rect x="950" y="560" width="170" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="964" cy="572" r="4" fill="#34d399"/><text x="976" y="577" font-size="12.5" fill="#475569">磁盘 A · 健康</text>
+      <rect x="950" y="592" width="170" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="964" cy="604" r="4" fill="#fbbf24"/><text x="976" y="609" font-size="12.5" fill="#475569">磁盘 B · 需关注</text>
+      <rect x="950" y="624" width="170" height="24" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+      <circle cx="964" cy="636" r="4" fill="#34d399"/><text x="976" y="641" font-size="12.5" fill="#475569">磁盘 C · 健康位正常</text>
+    </g>
+  </g>
+
+  <text x="48" y="718" font-size="15.5" fill="#64748b">数据刷新只更新当前页，不会重置 12 秒的翻页计时；键盘鼠标也只能操作当前页面。</text>
+</svg>

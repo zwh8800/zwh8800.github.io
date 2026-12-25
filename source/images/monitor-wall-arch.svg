@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">zhome-monitor-wall 的软件架构</title>
+  <desc id="desc">宿主机上运行 Prometheus。容器里 Go 服务查询 Prometheus 并生成内存快照，Chromium 用 HTTP 读取本机 8787 的页面与快照。Chromium 把画面作为 Wayland buffer 交给 cage。cage 通过容器里私有的 seatd 取得 DRM master，直接驱动内核的 DRM/KMS 输出到显示器，并通过 libinput 读取键盘鼠标。容器不是虚拟机，没有自己的内核。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef4ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#dbe5f1" stroke-width="1" opacity="0.5"/>
+    </pattern>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#2563eb"/>
+    </marker>
+    <marker id="grayArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      text { font-family: "Hiragino Sans GB", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .mono { font-family: Menlo, Consolas, monospace; }
+      .muted { fill: #64748b; }
+      .label { font-size: 13px; fill: #475569; }
+      .tiny { font-size: 11.5px; fill: #94a3b8; }
+      .card { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.5; }
+      .blue { fill: #ffffff; stroke: #93c5fd; stroke-width: 1.6; }
+      .green { fill: #ffffff; stroke: #86efac; stroke-width: 1.6; }
+      .kernel { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
+      .arrow { fill: none; stroke: #2563eb; stroke-width: 2; }
+      .arrowGray { fill: none; stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 5 5; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#grid)"/>
+
+  <text x="48" y="56" font-size="30" font-weight="700">一个容器里的四层：应用、合成、授权、内核</text>
+  <text x="48" y="90" font-size="17" fill="#475569">容器不是虚拟机；它和宿主机共用内核。真正让画面出现的，是 cage 通过 KMS 交出去的每一帧。</text>
+
+  <!-- Prometheus -->
+  <rect x="40" y="160" width="330" height="122" rx="14" class="card" filter="url(#shadow)"/>
+  <text x="58" y="190" font-size="21" font-weight="700">Prometheus</text>
+  <rect x="318" y="172" width="38" height="22" rx="6" fill="#eef2ff"/>
+  <text x="337" y="188" text-anchor="middle" font-size="11" fill="#4f46e5">宿主机</text>
+  <text x="58" y="217" font-size="13.5" fill="#475569">时序数据库，独立的采集与存储</text>
+  <text x="58" y="241" font-size="12.5" class="mono" fill="#1d4ed8">POST /api/v1/query</text>
+  <text x="58" y="262" font-size="12.5" fill="#64748b">只读查询，不会写入或重启任何对象</text>
+
+  <!-- container boundary -->
+  <rect x="400" y="110" width="760" height="502" rx="18" fill="#ffffff" fill-opacity="0.55" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <text x="420" y="136" font-size="14" font-weight="700" fill="#1d4ed8">zhome-monitor-wall 容器</text>
+  <text x="1140" y="136" text-anchor="end" font-size="12.5" fill="#64748b">Debian 12 · tini 做 PID 1 · 非特权</text>
+
+  <!-- Go service -->
+  <rect x="426" y="154" width="326" height="148" rx="14" class="blue" filter="url(#shadow)"/>
+  <text x="444" y="184" font-size="20" font-weight="700">Go 监控服务</text>
+  <text x="444" y="210" font-size="13.5" fill="#475569">拉取、聚合、缓存、发出页面</text>
+  <line x1="444" y1="224" x2="734" y2="224" stroke="#dbe3ee"/>
+  <text x="444" y="247" font-size="13.5" fill="#475569">启动时先取一次，失败按间隔重试</text>
+  <text x="444" y="270" font-size="13.5" fill="#475569">启动后台刷新，默认 15s；只读缓存</text>
+  <text x="444" y="290" font-size="12.5" class="mono" fill="#1d4ed8">127.0.0.1:8787</text>
+
+  <!-- Chromium -->
+  <rect x="806" y="154" width="328" height="148" rx="14" class="blue" filter="url(#shadow)"/>
+  <text x="824" y="184" font-size="20" font-weight="700">Chromium</text>
+  <rect x="1062" y="166" width="54" height="22" rx="6" fill="#eef2ff"/>
+  <text x="1089" y="182" text-anchor="middle" font-size="11" fill="#4f46e5">kiosk</text>
+  <text x="824" y="210" font-size="13.5" fill="#475569">全屏、单页、定时轮播</text>
+  <line x1="824" y1="224" x2="1116" y2="224" stroke="#dbe3ee"/>
+  <text x="824" y="247" font-size="13.5" fill="#475569">渲染进程：Blink / Skia / 页面 JS</text>
+  <text x="824" y="270" font-size="13.5" fill="#475569">GPU 进程：Mesa / EGL / renderD128</text>
+  <text x="824" y="290" font-size="12.5" class="mono" fill="#1d4ed8">--kiosk --ozone-platform=wayland</text>
+
+  <!-- HTTP arrow -->
+  <path d="M 752 226 H 804" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="778" y="214" text-anchor="middle" font-size="11.5" fill="#2563eb">HTTP</text>
+  <text x="778" y="246" text-anchor="middle" font-size="11" fill="#64748b">本机</text>
+
+  <!-- PromQL arrow -->
+  <path d="M 370 222 H 424" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="397" y="208" text-anchor="middle" font-size="12" fill="#2563eb">PromQL</text>
+
+  <!-- cage -->
+  <rect x="426" y="334" width="708" height="138" rx="14" class="green" filter="url(#shadow)"/>
+  <text x="444" y="364" font-size="20" font-weight="700">cage 0.1.4 + wlroots 0.15</text>
+  <rect x="756" y="346" width="144" height="24" rx="6" fill="#dcfce7"/>
+  <text x="828" y="363" text-anchor="middle" font-size="11.5" fill="#166534">单应用 Wayland 合成器</text>
+  <text x="444" y="392" font-size="13.5" fill="#475569">DRM 后端 + libinput：接收客户端输出、处理输入、管理 seat 与输出模式</text>
+  <text x="444" y="416" font-size="13.5" fill="#475569">Chromium 是它唯一可见的客户端；XWayland 被禁用</text>
+  <text x="444" y="440" font-size="13.5" fill="#475569">--kiosk 只隐藏浏览器界面，不改变它是 Wayland 客户端这一事实</text>
+  <text x="444" y="461" font-size="12.5" class="mono" fill="#166534">WLR_BACKENDS=drm,libinput</text>
+
+  <!-- Chromium to cage arrow -->
+  <path d="M 970 302 V 332" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="982" y="322" font-size="11.5" fill="#2563eb">Wayland buffer</text>
+
+  <!-- seatd -->
+  <rect x="426" y="492" width="292" height="96" rx="14" class="card"/>
+  <text x="444" y="520" font-size="17" font-weight="700">seatd</text>
+  <text x="444" y="543" font-size="13" fill="#475569">容器私有的 seat；SEATD_VTBOUND=0</text>
+  <text x="444" y="564" font-size="13" fill="#475569">经 libseat 授权 cage 打开 DRM</text>
+  <text x="444" y="582" font-size="12" class="mono" fill="#64748b">/run/seatd.sock · 申请 DRM master</text>
+
+  <!-- runtime + note -->
+  <rect x="736" y="492" width="210" height="96" rx="14" class="card"/>
+  <text x="754" y="520" font-size="17" font-weight="700">/run/kiosk</text>
+  <text x="754" y="543" font-size="13" fill="#475569">XDG_RUNTIME_DIR</text>
+  <text x="754" y="564" font-size="13" fill="#475569">Wayland socket 和运行目录</text>
+  <text x="754" y="582" font-size="12" fill="#64748b">容器停止即丢弃</text>
+
+  <text x="426" y="602" font-size="12" fill="#64748b">默认只映射 /dev/dri 和只读配置；键鼠可选：/dev/input、/run/udev:ro。</text>
+
+  <!-- cage to kernel arrow -->
+  <path d="M 1010 472 V 648" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="1022" y="566" font-size="12" fill="#2563eb">DRM ioctl</text>
+  <text x="1022" y="584" font-size="11.5" fill="#64748b">modeset · page flip</text>
+
+  <!-- Kernel -->
+  <rect x="40" y="650" width="1120" height="110" rx="14" class="kernel"/>
+  <text x="62" y="682" font-size="20" font-weight="700">Linux 内核</text>
+  <text x="62" y="706" font-size="13.5" fill="#475569">所有容器共享它；容器内没有另一套内核，也没有另一套 GPU 驱动</text>
+  <g font-size="12.5" fill="#334155">
+    <rect x="636" y="666" width="114" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="693" y="686" text-anchor="middle">DRM / KMS</text>
+    <rect x="760" y="666" width="100" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="810" y="686" text-anchor="middle">evdev</text>
+    <rect x="870" y="666" width="100" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="920" y="686" text-anchor="middle">udev</text>
+    <rect x="980" y="666" width="158" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="1059" y="686" text-anchor="middle">GPU 驱动 / Mesa</text>
+  </g>
+  <text x="62" y="740" font-size="12.5" fill="#64748b">KMS 管显示输出和模式，DRM 管 GPU 与 buffer，evdev 把设备事件交给输入系统，udev 维护设备节点和属性</text>
+
+  <!-- display -->
+  <rect x="40" y="796" width="326" height="78" rx="14" class="card"/>
+  <text x="58" y="824" font-size="18" font-weight="700">HDMI / eDP 显示器</text>
+  <text x="58" y="848" font-size="13" fill="#475569">显示控制器不断扫描 framebuffer</text>
+  <text x="58" y="865" font-size="12" fill="#64748b">由 cage 通过 DRM 接管输出</text>
+
+  <path d="M 234 760 V 794" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="246" y="782" font-size="11.5" fill="#2563eb">scanout</text>
+
+  <!-- input -->
+  <rect x="404" y="796" width="392" height="78" rx="14" class="card"/>
+  <text x="422" y="824" font-size="18" font-weight="700">键盘 / 鼠标</text>
+  <text x="422" y="848" font-size="13" fill="#475569">/dev/input/eventN → libinput → seat</text>
+  <text x="422" y="865" font-size="12" fill="#64748b">可选：不映射也能启动，只是没有输入</text>
+
+  <path d="M 600 794 V 762" class="arrow" marker-end="url(#blueArrow)"/>
+  <text x="612" y="783" font-size="11.5" fill="#2563eb">evdev</text>
+
+  <!-- summary -->
+  <rect x="816" y="796" width="344" height="78" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="834" y="824" font-size="15.5" font-weight="700" fill="#1e3a8a">三件事不能混在一起</text>
+  <text x="834" y="848" font-size="13" fill="#334155">Chromium 只画 buffer；cage 合成并提交显示；</text>
+  <text x="834" y="865" font-size="13" fill="#334155">内核 KMS 才决定什么时候把画面送到屏幕。</text>
+</svg>
